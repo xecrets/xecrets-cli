@@ -64,6 +64,22 @@ An [ReactiveUI.Primitives.Concurrency.ISequencer](https://learn.microsoft.com/en
 
 An [ReactiveUI.Primitives.Concurrency.ISequencer](https://learn.microsoft.com/en-us/dotnet/api/reactiveui.primitives.concurrency.isequencer 'ReactiveUI.Primitives.Concurrency.ISequencer') instance to schedule work on the main (GUI)
             thread.
+### Properties
+
+<a name='Xecrets.Sdk.XfApiFactory.AnsiCodePage'></a>
+
+## XfApiFactory.AnsiCodePage Property
+
+Gets the ANSI code page that the command line decodes text without a byte order mark that is not UTF-8 in,
+such as one chosen to test text in other code pages. By default the one of the current culture, or 0 for
+Windows-1252 if the culture has none.
+
+```csharp
+public System.Func<int> AnsiCodePage { get; init; }
+```
+
+#### Property Value
+[System.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System.Func`1')[System.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1 'System.Func`1')
 ### Methods
 
 <a name='Xecrets.Sdk.XfApiFactory.Create(System.Nullable_bool_,System.Threading.CancellationToken)'></a>

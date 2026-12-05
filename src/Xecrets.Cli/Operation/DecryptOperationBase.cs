@@ -101,18 +101,36 @@ internal abstract class DecryptOperationBase : IExecutionPhases
             return status;
         }
 
-        (FileCategory? inMemoryCategory, toStore) = await decryption.DecryptToAsync(toStore, parameters.InMemory, parameters.DesktopServices);
+        DecryptionResult result = await decryption.DecryptToAsync(toStore, parameters.InMemory, parameters.AnsiEncoding, parameters.DesktopServices);
 
         string sourceDisplayName = fromStore.ToDisplayName();
-        string destinationDisplayName = toStore.ToDisplayName();
+        string destinationDisplayName = result.ToStore.ToDisplayName();
 
         parameters.Logger.Log(new Status(parameters, "Decrypted '{0}' to '{1}'.".Format(sourceDisplayName, destinationDisplayName))
         {
             OriginalFileName = decryption.OriginalFileName,
-            Result = toStore.FullName,
-            InMemoryType = inMemoryCategory?.ToString().ToLowerInvariant() ?? string.Empty,
+            Result = result.ToStore.FullName,
+            InMemoryType = result.InMemoryCategory == FileCategory.None ? string.Empty : result.InMemoryCategory.ToString().ToLowerInvariant(),
+            ContentType = result.InMemoryCategory == FileCategory.None ? string.Empty : ContentType(decryption.OriginalFileName, result.InMemoryCategory),
+            Charset = result.TextEncoding?.WebName ?? string.Empty,
+            ByteOrderMark = result.TextEncoding?.Preamble.Length > 0,
+            Size = result.InMemorySize,
         });
 
         return Status.Success;
+    }
+
+    /// <summary>
+    /// Get the MIME content type of data decrypted to memory, which is the one of its original file name, or text/plain
+    /// for text of an unknown type.
+    /// </summary>
+    /// <param name="originalFileName">The original file name.</param>
+    /// <param name="category">The category the data is kept in memory as.</param>
+    /// <returns>The content type.</returns>
+    private static string ContentType(string originalFileName, FileCategory category)
+    {
+        string contentType = FileTypeClassifier.ContentTypeFromExtension(originalFileName);
+
+        return category == FileCategory.Text && contentType == FileTypeClassifier.UnknownContentType ? "text/plain" : contentType;
     }
 }

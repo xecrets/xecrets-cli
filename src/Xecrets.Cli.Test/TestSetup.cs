@@ -1,7 +1,7 @@
 #region Copyright and GPL License
 
 /*
- * Xecrets Cli - Copyright © 2022-2025 Svante Seleborg, All Rights Reserved.
+ * Xecrets Cli - Copyright © 2022-2026 Svante Seleborg, All Rights Reserved.
  *
  * This code file is part of Xecrets Cli, parts of which in turn are derived from AxCrypt as licensed under GPL v3 or later.
  *
@@ -22,29 +22,22 @@
 */
 
 #endregion Copyright and GPL License
+
 using System.Text;
 
 using NUnit.Framework;
 
-using Xecrets.Cli.Run;
-
 namespace Xecrets.Cli.Test;
 
-[TestFixture]
-internal class TestDecryption
+/// <summary>
+/// Registers for all tests what the command line tool registers when it starts.
+/// </summary>
+[SetUpFixture]
+internal class TestSetup
 {
-    [TestCase("utf-16")]
-    [TestCase("utf-16BE")]
-    [TestCase("utf-32")]
-    [TestCase("utf-32BE")]
-    [TestCase("utf-8")]
-    public void TextIsConvertedToUtf8WithoutByteOrderMark(string encodingName)
+    [OneTimeSetUp]
+    public void RegisterCodePages()
     {
-        Encoding encoding = Encoding.GetEncoding(encodingName);
-        const string text = "Räksmörgås – 日本語";
-
-        byte[] utf8 = Decryption.ToUtf8((byte[])[.. encoding.Preamble, .. encoding.GetBytes(text)]);
-
-        Assert.That(utf8, Is.EqualTo(new UTF8Encoding(false).GetBytes(text)));
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
     }
 }

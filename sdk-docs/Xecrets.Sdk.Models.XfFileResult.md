@@ -48,6 +48,47 @@ A [System.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean '
 If the operation was not successful, the reason for the failure should be implied by the context.
 ### Properties
 
+<a name='Xecrets.Sdk.Models.XfFileResult.ByteOrderMark'></a>
+
+## XfFileResult.ByteOrderMark Property
+
+[true](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool') if text in [Value](Xecrets.Sdk.Models.XfFileResult.md#Xecrets.Sdk.Models.XfFileResult.Value 'Xecrets.Sdk.Models.XfFileResult.Value') started with a byte order mark before it was converted to
+            UTF-8.
+
+```csharp
+public bool ByteOrderMark { get; init; }
+```
+
+#### Property Value
+[System.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System.Boolean')
+
+<a name='Xecrets.Sdk.Models.XfFileResult.Charset'></a>
+
+## XfFileResult.Charset Property
+
+The charset that text in [Value](Xecrets.Sdk.Models.XfFileResult.md#Xecrets.Sdk.Models.XfFileResult.Value 'Xecrets.Sdk.Models.XfFileResult.Value') was detected to be in before it was converted to UTF-8, otherwise
+"".
+
+```csharp
+public string Charset { get; init; }
+```
+
+#### Property Value
+[System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
+
+<a name='Xecrets.Sdk.Models.XfFileResult.ContentType'></a>
+
+## XfFileResult.ContentType Property
+
+The MIME content type of the content in [Value](Xecrets.Sdk.Models.XfFileResult.md#Xecrets.Sdk.Models.XfFileResult.Value 'Xecrets.Sdk.Models.XfFileResult.Value'), if the file was decrypted to memory, otherwise "".
+
+```csharp
+public string ContentType { get; init; }
+```
+
+#### Property Value
+[System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
+
 <a name='Xecrets.Sdk.Models.XfFileResult.FileName'></a>
 
 ## XfFileResult.FileName Property
@@ -86,6 +127,19 @@ public string OriginalFileName { get; }
 
 #### Property Value
 [System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
+
+<a name='Xecrets.Sdk.Models.XfFileResult.Size'></a>
+
+## XfFileResult.Size Property
+
+The size in bytes of the content in [Value](Xecrets.Sdk.Models.XfFileResult.md#Xecrets.Sdk.Models.XfFileResult.Value 'Xecrets.Sdk.Models.XfFileResult.Value') as it was decrypted, before any conversion to UTF-8.
+
+```csharp
+public long Size { get; init; }
+```
+
+#### Property Value
+[System.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System.Int64')
 
 <a name='Xecrets.Sdk.Models.XfFileResult.Success'></a>
 

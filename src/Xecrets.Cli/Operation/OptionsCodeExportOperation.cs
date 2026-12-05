@@ -92,7 +92,7 @@ internal class OptionsCodeExportOperation : IExecutionPhases
         sb.AppendLine("    [");
         foreach (XfOptionDefinition def in parameters.Parser.ExportableCliDefinitions)
         {
-            sb.AppendLine($"        ({def.OpCode}, \"{def.Prototype}\", \"{def.Description}\"),");
+            sb.AppendLine($"        ({def.OpCode}, \"{def.Prototype}\", \"{def.Description.Replace("\n", "\\n")}\"),");
         }
 
         sb.AppendLine("    ];");

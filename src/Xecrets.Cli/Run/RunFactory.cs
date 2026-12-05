@@ -46,6 +46,7 @@ internal abstract partial class RunFactory(Parameters parameters)
         { XfOpCode.Begin, () => new BeginOperation() },
         { XfOpCode.CreateKeyPair, () => new CreateKeyPairOperation() },
         { XfOpCode.CliDebugBreak, () => new CliDebugBreakOperation() },
+        { XfOpCode.CodePage, () => new CodePageOperation() },
         { XfOpCode.Compress, () => new CompressOperation() },
         { XfOpCode.Crash, () => new CrashOperation() },
         { XfOpCode.DatePattern, () => new DatePatternOperation() },

@@ -73,6 +73,22 @@ internal class CliMessage
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public string? InMemoryType { get; set; }
 
+    [JsonPropertyName("contentType")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public string? ContentType { get; set; }
+
+    [JsonPropertyName("charset")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public string? Charset { get; set; }
+
+    [JsonPropertyName("byteOrderMark")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ByteOrderMark { get; set; }
+
+    [JsonPropertyName("size")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public long Size { get; set; }
+
     [JsonPropertyName("percent")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Percent { get; set; }

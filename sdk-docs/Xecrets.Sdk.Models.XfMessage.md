@@ -38,6 +38,34 @@ public string? Arg2 { get; set; }
 #### Property Value
 [System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
 
+<a name='Xecrets.Sdk.Models.XfMessage.ByteOrderMark'></a>
+
+## XfMessage.ByteOrderMark Property
+
+[true](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool 'https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/bool') if text written to standard output started with a byte order mark before it was
+            converted to UTF-8.
+
+```csharp
+public bool ByteOrderMark { get; set; }
+```
+
+#### Property Value
+[System.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System.Boolean')
+
+<a name='Xecrets.Sdk.Models.XfMessage.Charset'></a>
+
+## XfMessage.Charset Property
+
+The charset that text written to standard output was detected to be in before it was converted to UTF-8, if
+any.
+
+```csharp
+public string? Charset { get; set; }
+```
+
+#### Property Value
+[System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
+
 <a name='Xecrets.Sdk.Models.XfMessage.CliApiVersion'></a>
 
 ## XfMessage.CliApiVersion Property
@@ -46,6 +74,19 @@ The API version of the command line tool
 
 ```csharp
 public string? CliApiVersion { get; set; }
+```
+
+#### Property Value
+[System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
+
+<a name='Xecrets.Sdk.Models.XfMessage.ContentType'></a>
+
+## XfMessage.ContentType Property
+
+The MIME content type of the data written to standard output instead of to a file, if any.
+
+```csharp
+public string? ContentType { get; set; }
 ```
 
 #### Property Value
@@ -193,6 +234,19 @@ public string? Result { get; set; }
 
 #### Property Value
 [System.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System.String')
+
+<a name='Xecrets.Sdk.Models.XfMessage.Size'></a>
+
+## XfMessage.Size Property
+
+The size in bytes of the data written to standard output, as it was decrypted, before any conversion to UTF-8.
+
+```csharp
+public long Size { get; set; }
+```
+
+#### Property Value
+[System.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System.Int64')
 
 <a name='Xecrets.Sdk.Models.XfMessage.Status'></a>
 

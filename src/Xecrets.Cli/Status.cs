@@ -60,6 +60,27 @@ internal class Status(XfStatusCode code, string message)
 
     public string InMemoryType { get; init; } = string.Empty;
 
+    /// <summary>
+    /// The MIME content type of data decrypted to memory, from its original file name, or text/plain for text of an
+    /// unknown type.
+    /// </summary>
+    public string ContentType { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The charset of text decrypted to memory, as detected before it was converted to UTF-8.
+    /// </summary>
+    public string Charset { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Whether text decrypted to memory starts with a byte order mark.
+    /// </summary>
+    public bool ByteOrderMark { get; init; }
+
+    /// <summary>
+    /// The size in bytes of the data decrypted to memory, as it was decrypted.
+    /// </summary>
+    public long Size { get; init; }
+
     public DateTime Utc { get; init; }
 
     public bool IsSuccess { get { return StatusCode == XfStatusCode.Success; } }

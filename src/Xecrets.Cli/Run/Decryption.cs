@@ -51,35 +51,36 @@ internal sealed class Decryption : IDisposable
 
     /// <summary>
     /// Decrypt to the file, or to standard output if the data is of a type in <paramref name="inMemory"/> and within
-    /// its size limit. Text written to standard output is converted to UTF-8.
+    /// its size limit. Text written to standard output is converted to UTF-8 from the encoding it is detected to be in,
+    /// with <paramref name="ansiEncoding"/> for text without a byte order mark that is not UTF-8.
     /// </summary>
-    /// <returns>The in-memory category, or null if the data was written to the file, and the store written to.</returns>
-    public async Task<(FileCategory? Category, IFile ToStore)> DecryptToAsync(IFile toFile, IReadOnlyDictionary<FileCategory, long> inMemory, IDesktopServices desktopServices)
+    /// <returns>Where the file was decrypted to, and what was kept in memory, if anything.</returns>
+    public async Task<DecryptionResult> DecryptToAsync(IFile toFile, IReadOnlyDictionary<FileCategory, long> inMemory, Encoding ansiEncoding, IDesktopServices desktopServices)
     {
         try
         {
-            InMemoryOrFileStream toStream = new(OriginalFileName, inMemory, toFile.OpenWrite);
+            InMemoryOrFileStream toStream = new(OriginalFileName, inMemory, ansiEncoding, toFile.OpenWrite);
             await using (toStream)
             {
                 await _session.DecryptAsync(toStream);
                 toStream.Commit();
             }
 
-            if (toStream.InMemoryCategory is { } category)
+            if (toStream.InMemoryCategory != FileCategory.None)
             {
                 IFile stdout = desktopServices.StandardIoFile("+");
 
                 using Stream stdoutStream = stdout.OpenWrite();
-                stdoutStream.Write(category == FileCategory.Text ? ToUtf8(toStream.Data) : toStream.Data.Span);
+                stdoutStream.Write(toStream.InMemoryCategory == FileCategory.Text ? Encoding.UTF8.GetBytes(toStream.TextEncoding!.DecodeText(toStream.Data.Span)) : toStream.Data.Span);
 
-                return (category, stdout);
+                return new DecryptionResult(toStream.InMemoryCategory, toStream.TextEncoding, toStream.Data.Length, stdout);
             }
 
             if (!toFile.IsStdIo)
             {
                 toFile.SetFileTimes(_session.CreationTimeUtc, _session.LastAccessTimeUtc, _session.LastWriteTimeUtc);
             }
-            return (null, toFile);
+            return new DecryptionResult(FileCategory.None, null, 0, toFile);
         }
         catch (Exception)
         {
@@ -92,15 +93,6 @@ internal sealed class Decryption : IDisposable
     }
 
     public EncryptedWithParameters EncryptedWithParameters => _session.EncryptedWithParameters;
-
-    /// <summary>
-    /// Convert text in the encoding of its byte order mark, or otherwise in UTF-8, to UTF-8 without a byte order mark.
-    /// </summary>
-    internal static byte[] ToUtf8(ReadOnlyMemory<byte> text)
-    {
-        using StreamReader reader = new(new MemoryStream(text.ToArray()), new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
-        return Encoding.UTF8.GetBytes(reader.ReadToEnd());
-    }
 
     public void Dispose()
     {

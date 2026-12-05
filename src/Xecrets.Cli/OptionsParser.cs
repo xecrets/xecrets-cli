@@ -76,7 +76,7 @@ internal class OptionsParser
                 (ora, op, file) => ora.Add(op, file) },
             {"l|decrypt-file-to-folder=", XfOpCode.DecryptToFolder,
                 "{encrypted} [{folder}]:Decrypt a file with it's original name to a destination folder." +
-                ":Default {folder} is the {encrypted}'s folder.",
+                "\nDefault {folder} is the {encrypted}'s folder.",
                 (ora, op, from) => ora.AddOneRunning(op, from) },
             { "m|compress", XfOpCode.Compress,
                 ":Compress files before encryption (default true).",
@@ -140,6 +140,7 @@ internal class OptionsParser
         optionSet.Add("cli-crash-log=", XfOpCode.CliCrashLog, "{file}:?Write crash log here (global).", (ora, op, log) => ora.Add(op, log));
         optionSet.Add("cli-license=", XfOpCode.CliLicense, "{jwt-license}:?Use this license. Overrides any others found (global).", (ora, op, license) => ora.Add(op, license));
         optionSet.Add("cli-version", XfOpCode.SdkCliVersion, ":?Display the command line tool API version.", (ora, op, arg) => ora.Add(arg != null ? op : XfOpCode.None));
+        optionSet.Add("code-page=", XfOpCode.CodePage, "{code-page}:?Set the ANSI code page of text without BOM that is not UTF-8, or 0 for the default.", (ora, op, codePage) => ora.Add(op, codePage));
         optionSet.Add("date-pattern=", XfOpCode.DatePattern, "{culture}:?Set the display date pattern, e.g. 'M/d/yyyy h:mm tt'.", (ora, op, culture) => ora.Add(op, culture));
         optionSet.Add("crash=", XfOpCode.Crash, "{parse|dry|real}:?Crash during parse, dry run or real run.", (ora, _, arg) => { if (arg == "parse") HardCrash.Immediately(); else ora.Add(XfOpCode.Crash, arg); });
         optionSet.Add("end", XfOpCode.End, ":?End a sequence of operations.", (ora, op, _) => ora.Add(op));
@@ -222,18 +223,43 @@ internal class OptionsParser
             return [];
         }
 #endif
-        string[] split = option.Description?.Split(':') ?? [string.Empty, string.Empty,];
-        if (split[1].StartsWith('?'))
-        {
-            split[1] = split[1].Substring(1);
-        }
+        (string placeholders, string help) = SplitPlaceholders(option.Description ?? ":");
         string options = string.Join('|', option.Names.Select(n => n.Length == 1 ? $"-{n}" : $"--{n}").ToArray());
         if (options == "--<>")
         {
             return [];
         }
-        split[0] = options + ' ' + split[0];
-        return split;
+        return [options + ' ' + placeholders, .. help.TrimStart('?').Split('\n')];
+    }
+
+    /// <summary>
+    /// Split an option description at the colon that ends the placeholders, which is the first one outside braces, so
+    /// that a placeholder such as {type:size} and the help text may contain colons. Lines of the help text are
+    /// separated by '\n', and a help text that starts with '?' is for internal use.
+    /// </summary>
+    /// <param name="description">The description, as {placeholders}:help text.</param>
+    /// <returns>The placeholders and the help text.</returns>
+    private static (string Placeholders, string Help) SplitPlaceholders(string description)
+    {
+        int depth = 0;
+        for (int i = 0; i < description.Length; ++i)
+        {
+            switch (description[i])
+            {
+                case '{':
+                    ++depth;
+                    break;
+
+                case '}':
+                    --depth;
+                    break;
+
+                case ':' when depth == 0:
+                    return (description[..i], description[(i + 1)..]);
+            }
+        }
+
+        throw new ArgumentException($"The option description '{description}' has no ':' after the placeholders.", nameof(description));
     }
 
     public Version ExportableCliVersion => _definitions.CliVersion;
@@ -362,26 +388,23 @@ internal class OptionsParser
             Export.Add(new ExportableOption((int)opCode, prototype, string.Empty));
         }
 
-        [SuppressMessage("ReSharper", "ConditionalAccessQualifierIsNonNullableAccordingToAPIContract")]
         public void Add(string prototype, XfOpCode opCode, string description, Action<RunningArguments, XfOpCode, string?> action)
         {
             Add(prototype, description, (p1) => action(ora, opCode, p1));
-            Export.Add(new ExportableOption((int)opCode, prototype, string.Join(':', (description?.Split(':').Skip(1).ToArray() ?? []))));
+            Export.Add(new ExportableOption((int)opCode, prototype, SplitPlaceholders(description).Help));
         }
 
-        [SuppressMessage("ReSharper", "ConditionalAccessQualifierIsNonNullableAccordingToAPIContract")]
         public void Add(string prototype, XfOpCode opCode, string description, Action<RunningArguments, XfOpCode, string?, string?> action)
         {
             Add(prototype, description, (p1, p2) => action(ora, opCode, p1, p2));
-            Export.Add(new ExportableOption((int)opCode, prototype, string.Join(':', (description?.Split(':').Skip(1).ToArray() ?? []))));
+            Export.Add(new ExportableOption((int)opCode, prototype, SplitPlaceholders(description).Help));
         }
 
         // ReSharper disable once UnusedMember.Local
-        [SuppressMessage("ReSharper", "ConditionalAccessQualifierIsNonNullableAccordingToAPIContract")]
         public void Add(string prototype, XfOpCode opCode, string description, Action<RunningArguments, XfOpCode, string?, string?, string?> action)
         {
             Add(prototype, description, (p1, p2, p3) => action(ora, opCode, p1, p2, p3));
-            Export.Add(new ExportableOption((int)opCode, prototype, string.Join(':', (description?.Split(':').Skip(1).ToArray() ?? []))));
+            Export.Add(new ExportableOption((int)opCode, prototype, SplitPlaceholders(description).Help));
         }
     }
 
@@ -444,7 +467,7 @@ internal class OptionsParser
         string commandLineWithoutProgramName = commandLine[(commandLine.IndexOf(args[0], StringComparison.Ordinal) + args[0].Length)..];
         if (commandLine.StartsWith('"') || commandLine.StartsWith('\''))
         {
-            commandLineWithoutProgramName = commandLineWithoutProgramName.Substring(1);
+            commandLineWithoutProgramName = commandLineWithoutProgramName[1..];
         }
 
         commandLineWithoutProgramName = commandLineWithoutProgramName.Replace($" --{echoOptionName}", string.Empty);

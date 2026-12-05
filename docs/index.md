@@ -14,16 +14,17 @@ _name_] [--full-license] [--help] [--id] [--json-log] [--use-key-pair _encrypted
 [--decrypt-file-to-folder _encrypted_ [_folder_]] [--compress] [--environment _variable_]
 [--progress] [--password _secret_] [--quiet] [--dryrun] [--stdout] [--text-log] [--load-public-keys
 _file(s)_] [--overwrite] [--wipe _file_] [--export-public-key _email_ _file_] [--load-private-keys
-_in-file_ [_out-file_]] [--platform] [--echo] [--debug-break] [--debug-break-parse]
-[--argument-markdown] [--begin] [--cli-crash-log _file_] [--cli-license _jwt-license_]
-[--cli-version] [--crash _parse|dry|real_] [--end] [--internal] [--jwt-audience _audience_]
+_in-file_ [_out-file_]] [--encrypt-like _file_] [--platform] [--echo] [--debug-break]
+[--debug-break-parse] [--argument-markdown] [--begin] [--cli-crash-log _file_] [--cli-license
+_jwt-license_] [--cli-version] [--code-page _code-page_] [--date-pattern _culture_] [--crash
+_parse|dry|real_] [--end] [--in-memory _type:size_] [--internal] [--jwt-audience _audience_]
 [--jwt-claims _expiration_ _claims_] [--jwt-create-key-pair _private-pem_ _public-pem_]
 [--jwt-issuer _issuer_] [--jwt-sign _signed-jwt_] [--jwt-private-key _private-pem_] [--jwt-verify
 _public-pem_ _signed-jwt_] [--options-code-export] [--sigint _id_] [--slip39-combine
 _Bip39|Hex|Base64|Text_ [_file_]] [--slip39-group _threshold_ _count_] [--slip39-threshold
 _threshold_] [--slip39-password _password_ [_iterations_]] [--slip39-secret _Bip39|Hex|Base64|Text_
-_secret_] [--slip39-shares _share(s)_] [--slip39-split _Slip39|Hex|Base64_ [_file_]] [--slip39-info
-[__file__]] [--work-folder _work-folder_]
+_secret_] [--slip39-shares _share(s)_] [--slip39-split _Slip39|Hex|Base64_[,...] [_file_]]
+[--slip39-info [__file__]] [--work-folder _work-folder_]
 
 DESCRIPTION
 ===========
@@ -110,6 +111,9 @@ Options
 -y|--load-private-keys _in-file_ [_out-file_]
 :       Load private keys from file, optionally writing an update.
 
+-z|--encrypt-like _file_
+:       Extract password and public keys to use for next encryption
+
 --platform 
 :       Display the platform the program is running on.
 
@@ -137,11 +141,20 @@ Options
 --cli-version 
 :       Display the command line tool API version.
 
+--code-page _code-page_
+:       Set the ANSI code page of text without BOM that is not UTF-8, or 0 for the default.
+
+--date-pattern _culture_
+:       Set the display date pattern, e.g. 'M/d/yyyy h:mm tt'.
+
 --crash _parse|dry|real_
 :       Crash during parse, dry run or real run.
 
 --end 
 :       End a sequence of operations.
+
+--in-memory _type:size_
+:       Decrypt to stdout if is [text|image|pdf|other] and <= size, e.g. text:100000.
 
 --internal 
 :       Display internal use help and disable splash (global).
@@ -191,7 +204,7 @@ Options
 --slip39-shares _share(s)_
 :       Add shares to combine.
 
---slip39-split _Slip39|Hex|Base64_ [_file_]
+--slip39-split _Slip39|Hex|Base64_[,...] [_file_]
 :       Split the secret into shares.
 
 --slip39-info [__file__]

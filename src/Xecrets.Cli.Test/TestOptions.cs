@@ -79,6 +79,37 @@ internal class TestOptions
         Assert.That(allParsed[1].OpCode, Is.EqualTo(XfOpCode.DecryptToFolder));
     }
 
+    [TestCase("--in-memory {type:size}", "Decrypt to stdout if is [text|image|pdf|other] and <= size, e.g. text:100000.")]
+    [TestCase("--date-pattern {culture}", "Set the display date pattern, e.g. 'M/d/yyyy h:mm tt'.")]
+    public void ColonsInPlaceholdersAndHelpTextsAreKept(string option, string help)
+    {
+        var parser = new OptionsParser("XecretsCli --internal");
+
+        Assert.That(parser.Descriptions, Has.One.EqualTo(new[] { option, help }));
+    }
+
+    [Test]
+    public void HelpTextsCanHaveSeveralLines()
+    {
+        var parser = new OptionsParser("XecretsCli");
+
+        Assert.That(parser.Descriptions, Has.One.EqualTo(new[]
+        {
+            "-l|--decrypt-file-to-folder {encrypted} [{folder}]",
+            "Decrypt a file with it's original name to a destination folder.",
+            "Default {folder} is the {encrypted}'s folder.",
+        }));
+    }
+
+    [TestCase(XfOpCode.InMemory, "?Decrypt to stdout if is [text|image|pdf|other] and <= size, e.g. text:100000.")]
+    [TestCase(XfOpCode.DecryptToFolder, "Decrypt a file with it's original name to a destination folder.\nDefault {folder} is the {encrypted}'s folder.")]
+    public void ExportedDescriptionsAreTheHelpTexts(XfOpCode opCode, string description)
+    {
+        var parser = new OptionsParser("XecretsCli");
+
+        Assert.That(parser.ExportableCliDefinitions.Single(d => d.OpCode == (int)opCode).Description, Is.EqualTo(description));
+    }
+
     [Test]
     public void TestUnknownArgumentTreatedAsExtra()
     {

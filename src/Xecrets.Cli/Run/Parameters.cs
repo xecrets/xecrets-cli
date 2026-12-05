@@ -24,6 +24,7 @@
 #endregion Copyright and GPL License
 
 using System.Globalization;
+using System.Text;
 
 using Xecrets.Cli.Abstractions;
 using Xecrets.Cli.Implementation;
@@ -45,6 +46,22 @@ internal class Parameters(OptionsParser parser, CliServices cliServices) : IDisp
     public bool AsciiArmor { get; set; }
 
     public Dictionary<FileCategory, long> InMemory { get; } = [];
+
+    /// <summary>
+    /// The code page of the ANSI encoding unless --code-page sets another, since the command line tool runs with
+    /// invariant globalization and cannot tell the one of the culture of the caller.
+    /// </summary>
+    public static Encoding DefaultAnsiEncoding { get; } = Encoding.GetEncoding(1252);
+
+    /// <summary>
+    /// The encoding of text without a byte order mark that is not UTF-8, in <see cref="DefaultAnsiCodePage"/> until it
+    /// is set.
+    /// </summary>
+    public Encoding AnsiEncoding
+    {
+        get => field ??= DefaultAnsiEncoding;
+        set;
+    }
 
     public bool StdoutClaimed { get; set; }
 

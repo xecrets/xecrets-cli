@@ -55,6 +55,7 @@ public enum XfOpCode
     CliPlatform = 1070,
     CliProgramExit = 1080,
     CliTextMessage = 1090,
+    CodePage = 1095,
     Compress = 1100,
     Crash = 1110,
     CreateKeyPair = 1120,

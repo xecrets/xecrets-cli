@@ -53,6 +53,7 @@ public static class XfExportVersion
     /// 6.1 -> 2025-05-23 Extend/change support for Slip39
     /// 6.2 -> 2025-07-29 Add --encrypt-like option to re-encrypt files with existing passphrase and/or recipients
     /// 6.3 -> 2026-10-26 Add --in-memory option to decrypt small files of a given type to standard output
+    /// 6.4 -> 2026-11-29 Add --code-page option to set the ANSI code page of text without a byte order mark
     /// </remarks>
-    public static Version CliVersion => new(6, 3);
+    public static Version CliVersion => new(6, 4);
 }
