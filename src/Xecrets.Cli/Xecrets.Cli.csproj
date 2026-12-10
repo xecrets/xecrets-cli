@@ -54,6 +54,11 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
     <PackageReference Include="Xecrets.Licensing" Version="2.3.1796" />
+    <!--Pins the version fixed for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg); Microsoft.IdentityModel.Tokens 8.25.0 brings
+        10.0.2. Remove this direct reference once a newer Microsoft.IdentityModel.JsonWebTokens brings 10.0.16 or later
+        by itself. The build fails with NU1605 only if it brings a version newer than this one, not when it brings
+        exactly 10.0.16, so check when updating Microsoft.IdentityModel.JsonWebTokens.-->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\xecrets-net\Xecrets.Core.Desktop\Xecrets.Core.Desktop.csproj" />
