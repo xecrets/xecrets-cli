@@ -60,17 +60,15 @@ internal abstract class DecryptOperationBase : IExecutionPhases
             return Task.FromResult(new Status(XfStatusCode.CannotWrite, parameters, $"Can't write to '{toStore.ParentFolder.Name}'. {reason}"));
         }
 
-        if (parameters.InMemory.Count > 0)
+        if (parameters.InMemory.Count > 0 && !SupportsInMemory)
         {
-            if (!SupportsInMemory)
-            {
-                return Task.FromResult(new Status(XfStatusCode.NotSupported, parameters, "In-memory decryption is not supported for this operation."));
-            }
-            if (parameters.StdoutClaimed)
-            {
-                return Task.FromResult(new Status(XfStatusCode.NotSupported, parameters, "Only one output to stdout is supported per run."));
-            }
-            parameters.StdoutClaimed = true;
+            return Task.FromResult(new Status(XfStatusCode.NotSupported, parameters, "In-memory decryption is not supported for this operation."));
+        }
+
+        status = parameters.ClaimStdout(toStore.IsStdout || parameters.InMemory.Count > 0);
+        if (!status.IsSuccess)
+        {
+            return Task.FromResult(status);
         }
 
         parameters.TotalsTracker.AddWorkItem(fromStore.Length);

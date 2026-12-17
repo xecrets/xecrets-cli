@@ -42,7 +42,7 @@ internal class ExportPublicKeyOperation : IExecutionPhases
         {
             return Task.FromResult(new Status(XfStatusCode.CannotWrite, parameters, $"Can't write to '{toFile.Name}'. {reason}"));
         }
-        return Task.FromResult(Status.Success);
+        return Task.FromResult(parameters.ClaimStdout(toFile.IsStdout));
     }
 
     public Task<Status> RealAsync(Parameters parameters)
@@ -58,7 +58,7 @@ internal class ExportPublicKeyOperation : IExecutionPhases
             return Task.FromResult(new Status(XfStatusCode.PublicKeyNotFound, "Did not find a public key for '{0}' to export.".Format(parameters.CurrentOp.Arg1)));
         }
 
-        IFile publicKeyFile = parameters.DesktopServices.File(parameters.CurrentOp.Arg2);
+        IFile publicKeyFile = parameters.DesktopServices.StandardIoFile(parameters.CurrentOp.Arg2);
         string json = parameters.CoreServices.ExportPublicKey(userPublicKey);
         using (TextWriter writer = new StreamWriter(publicKeyFile.OpenWrite()))
         {

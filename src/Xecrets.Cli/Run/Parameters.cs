@@ -63,6 +63,9 @@ internal class Parameters(OptionsParser parser, CliServices cliServices) : IDisp
         set;
     }
 
+    /// <summary>
+    /// Set in the dry run when an operation, or logging with --stdout, writes to standard output, so only one may.
+    /// </summary>
     public bool StdoutClaimed { get; set; }
 
     public string CrashLogFile { get; set; } = string.Empty;

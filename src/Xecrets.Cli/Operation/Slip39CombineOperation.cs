@@ -40,7 +40,7 @@ internal class Slip39CombineOperation : IExecutionPhases
     private IFile _toStore;
 
     public Task<Status> DryAsync(Parameters parameters) =>
-        Extensions.Slip39Safe(() => CombineOperationInternal(parameters));
+        Extensions.Slip39Safe(() => DryCombineOperationInternal(parameters));
 
     public Task<Status> RealAsync(Parameters parameters) =>
         Extensions.Slip39Safe(() => RealCombineOperationInternal(parameters));
@@ -104,6 +104,17 @@ internal class Slip39CombineOperation : IExecutionPhases
             stream.WriteLine(secretString);
         }
         return Status.Success;
+    }
+
+    private Status DryCombineOperationInternal(Parameters parameters)
+    {
+        Status status = CombineOperationInternal(parameters);
+        if (!status.IsSuccess)
+        {
+            return status;
+        }
+
+        return parameters.ClaimStdout(_toStore.IsStdout);
     }
 
     private Status CombineOperationInternal(Parameters parameters)

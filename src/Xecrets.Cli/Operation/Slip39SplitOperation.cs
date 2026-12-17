@@ -42,7 +42,7 @@ internal class Slip39SplitOperation : IExecutionPhases
     private IFile _toStore;
 
     public Task<Status> DryAsync(Parameters parameters) =>
-        Extensions.Slip39Safe(() => SplitOperationInternal(parameters));
+        Extensions.Slip39Safe(() => DrySplitOperationInternal(parameters));
 
     public Task<Status> RealAsync(Parameters parameters) =>
         Extensions.Slip39Safe(() => RealSplitOperationInternal(parameters));
@@ -139,6 +139,17 @@ internal class Slip39SplitOperation : IExecutionPhases
             }
         }
         return Status.Success;
+    }
+
+    private Status DrySplitOperationInternal(Parameters parameters)
+    {
+        Status status = SplitOperationInternal(parameters);
+        if (!status.IsSuccess)
+        {
+            return status;
+        }
+
+        return parameters.ClaimStdout(_toStore.IsStdout);
     }
 
     private Status SplitOperationInternal(Parameters parameters)

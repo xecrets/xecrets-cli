@@ -52,15 +52,37 @@ internal static class Extensions
             return false;
         }
 
-        if (parameters.IsStdoutLog && file.IsStdIo)
-        {
-            status = new Status(XfStatusCode.NotSupported, "It's not supported to both redirect logs to standard output and a destination.");
-            return false;
-        }
-
         status = Status.Success;
         return true;
     }
+
+    /// <summary>
+    /// Claim standard output for the current operation in the dry run if it writes to it, since output from more than
+    /// one operation, or output mixed with logs redirected with --stdout, cannot be told apart. Call it once per
+    /// operation, even if the operation writes more than once to standard output.
+    /// </summary>
+    /// <param name="parameters">The parameters of the run.</param>
+    /// <param name="writesToStdout">True if the current operation writes to standard output.</param>
+    /// <returns>Success, or a failure if standard output was already claimed.</returns>
+    public static Status ClaimStdout(this Parameters parameters, bool writesToStdout)
+    {
+        if (!writesToStdout)
+        {
+            return Status.Success;
+        }
+
+        if (parameters.StdoutClaimed)
+        {
+            return parameters.IsStdoutLog
+                ? new Status(XfStatusCode.NotSupported, parameters, StdoutLogConflictMessage)
+                : new Status(XfStatusCode.NotSupported, parameters, "Only one output to stdout is supported per run.");
+        }
+
+        parameters.StdoutClaimed = true;
+        return Status.Success;
+    }
+
+    public const string StdoutLogConflictMessage = "It's not supported to both redirect logs to standard output and a destination.";
 
     public static IFile FindFreeFile(this string fullPath, Parameters parameters)
     {

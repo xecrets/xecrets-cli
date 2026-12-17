@@ -48,7 +48,7 @@ internal class JwtCreateKeyPairOperation : IExecutionPhases
 
         if (parameters.Arguments.Count == 1)
         {
-            return Task.FromResult(Status.Success);
+            return Task.FromResult(parameters.ClaimStdout(privateFreeStore.IsStdout));
         }
 
         IFile publicFreeStore = parameters.Arguments[1].FindFreeFile(parameters);
@@ -57,7 +57,8 @@ internal class JwtCreateKeyPairOperation : IExecutionPhases
             return Task.FromResult(status);
         }
 
-        return Task.FromResult(Status.Success);
+        // Both keys may be written to standard output by this one operation.
+        return Task.FromResult(parameters.ClaimStdout(privateFreeStore.IsStdout || publicFreeStore.IsStdout));
     }
 
     public Task<Status> RealAsync(Parameters parameters)

@@ -49,7 +49,7 @@ internal class CreateKeyPairOperation : IExecutionPhases
             return Task.FromResult(new Status(XfStatusCode.CannotWrite, parameters, $"The file '{toFile.Name}' cannot be written to. {reason}"));
         }
 
-        return Task.FromResult(Status.Success);
+        return Task.FromResult(parameters.ClaimStdout(toFile.IsStdout));
     }
 
     public async Task<Status> RealAsync(Parameters parameters)

@@ -78,6 +78,12 @@ internal class EncryptToOperation : IExecutionPhases
                 "subscription is required for files > 1 MB, or use a GPL build.".Format(parameters.CurrentOp.Arg1)));
         }
 
+        status = parameters.ClaimStdout(toFreeStore.IsStdout);
+        if (!status.IsSuccess)
+        {
+            return Task.FromResult(status);
+        }
+
         parameters.TotalsTracker.AddWorkItem(fromStore.Length);
         return Task.FromResult(Status.Success);
     }

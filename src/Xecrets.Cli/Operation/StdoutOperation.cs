@@ -24,6 +24,7 @@
 #endregion Copyright and GPL License
 
 using Xecrets.Cli.Abstractions;
+using Xecrets.Cli.Public;
 using Xecrets.Cli.Run;
 
 namespace Xecrets.Cli.Operation;
@@ -32,8 +33,29 @@ internal class StdoutOperation : IExecutionPhases
 {
     public Task<Status> DryAsync(Parameters parameters)
     {
-        TextWriter writer = parameters.Flag ? Console.Out : Console.Error;
-        parameters.CliServices.UseConsoleOut(writer);
+        if (!parameters.Flag)
+        {
+            parameters.CliServices.UseConsoleOut(Console.Error);
+            if (parameters.IsStdoutLog)
+            {
+                parameters.IsStdoutLog = false;
+                parameters.StdoutClaimed = false;
+            }
+            return Task.FromResult(Status.Success);
+        }
+
+        if (parameters.IsStdoutLog)
+        {
+            return Task.FromResult(Status.Success);
+        }
+
+        if (parameters.StdoutClaimed)
+        {
+            return Task.FromResult(new Status(XfStatusCode.NotSupported, parameters, Extensions.StdoutLogConflictMessage));
+        }
+
+        parameters.StdoutClaimed = true;
+        parameters.CliServices.UseConsoleOut(Console.Out);
         parameters.IsStdoutLog = true;
         return Task.FromResult(Status.Success);
     }

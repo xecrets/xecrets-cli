@@ -49,7 +49,7 @@ internal class JwtSignOperation : IExecutionPhases
             return Task.FromResult(new Status(XfStatusCode.CannotWrite, parameters, $"Can't write to '{signedTokenFile.Name}'. {reason}"));
         }
 
-        return Task.FromResult(Status.Success);
+        return Task.FromResult(parameters.ClaimStdout(signedTokenFile.IsStdout));
     }
 
     public Task<Status> RealAsync(Parameters parameters)

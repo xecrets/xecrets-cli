@@ -40,7 +40,7 @@ internal class Slip39InformationOperation : IExecutionPhases
     private IFile _toStore;
 
     public Task<Status> DryAsync(Parameters parameters) =>
-        Extensions.Slip39Safe(() => VerifyOperationInternal(parameters));
+        Extensions.Slip39Safe(() => DryVerifyOperationInternal(parameters));
 
     public Task<Status> RealAsync(Parameters parameters) =>
         Extensions.Slip39Safe(() => RealVerifyOperationInternal(parameters));
@@ -102,6 +102,17 @@ internal class Slip39InformationOperation : IExecutionPhases
                 stream.WriteLine(info);
             }
         }
+    }
+
+    private Status DryVerifyOperationInternal(Parameters parameters)
+    {
+        Status status = VerifyOperationInternal(parameters);
+        if (!status.IsSuccess)
+        {
+            return status;
+        }
+
+        return parameters.ClaimStdout(_toStore.IsStdout);
     }
 
     private Status VerifyOperationInternal(Parameters parameters)
